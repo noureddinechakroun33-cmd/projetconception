@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pressoirSync>
+    <sourceSysteme>ERP-Huilerie-Sfax-Gateway</sourceSysteme>
+    <dateSynchronisation>2026-12-05T18:25:00</dateSynchronisation>
+    <pressoirUpdate>
+        <pressoirId>P1</pressoirId>
+        <capaciteTraitement>20800</capaciteTraitement>
+    </pressoirUpdate>
+    <receptionLot>
+        <tourneeId>T1</tourneeId>
+        <benneId>RES3</benneId>
+        <pressoirId>P1</pressoirId>
+        <poidsKg>2300</poidsKg>
+        <qualite>Extra Vierge</qualite>
+    </receptionLot>
+</pressoirSync>

@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+    <xs:simpleType name="RoleUtilisateurEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="AGRICULTEUR"/>
+            <xs:enumeration value="RESPONSABLE_COLLECTE"/>
+            <xs:enumeration value="CHEF_EQUIPE"/>
+            <xs:enumeration value="RESPONSABLE_LOGISTIQUE"/>
+            <xs:enumeration value="RESPONSABLE_PRESSOIR"/>
+            <xs:enumeration value="ADMIN"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="TypeRecolteEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="planifiée"/>
+            <xs:enumeration value="urgente"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="StatutRecolteEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="En attente"/>
+            <xs:enumeration value="Validée"/>
+            <xs:enumeration value="Refusée"/>
+            <xs:enumeration value="Annulée"/>
+            <xs:enumeration value="Planifiée"/>
+            <xs:enumeration value="En cours"/>
+            <xs:enumeration value="Récoltée"/>
+            <xs:enumeration value="Réceptionnée"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="StatutAffectationEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Enregistrée"/>
+            <xs:enumeration value="En attente de validation"/>
+            <xs:enumeration value="Validée"/>
+            <xs:enumeration value="Modification proposée"/>
+            <xs:enumeration value="Refusée"/>
+            <xs:enumeration value="En cours"/>
+            <xs:enumeration value="Terminée"/>
+            <xs:enumeration value="Annulée"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="StatutTourneeEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Planifiée"/>
+            <xs:enumeration value="En cours"/>
+            <xs:enumeration value="Terminée"/>
+            <xs:enumeration value="Annulée"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="PourcentageType">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0"/>
+            <xs:maxInclusive value="100"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="UtilisateurType">
+        <xs:sequence>
+            <xs:element name="nom" type="xs:string"/>
+            <xs:element name="prenom" type="xs:string"/>
+            <xs:element name="email" type="xs:string"/>
+            <xs:element name="motDePasseHash" type="xs:string"/>
+            <xs:element name="role" type="RoleUtilisateurEnum"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="xs:ID" use="required"/>
+    </xs:complexType>
+    <xs:complexType name="RecolteType">
+        <xs:sequence>
+            <xs:element name="dateDeclaration" type="xs:date"/>
+            <xs:element name="type" type="TypeRecolteEnum"/>
+            <xs:element name="quantiteEstimee" type="xs:decimal"/>
+            <xs:element name="quantiteRecoltee" type="xs:decimal"/>
+            <xs:element name="statut" type="StatutRecolteEnum"/>
+            <xs:element name="vergerRef" type="xs:IDREF"/>
+        </xs:sequence>
+        <xs:attribute name="idRecolte" type="xs:ID" use="required"/>
+    </xs:complexType>
+    <xs:complexType name="RessourceType" abstract="true">
+        <xs:sequence>
+            <xs:element name="nom" type="xs:string"/>
+            <xs:element name="etat" type="xs:string"/>
+        </xs:sequence>
+        <xs:attribute name="idRessource" type="xs:ID" use="required"/>
+    </xs:complexType>
+    <xs:complexType name="OuvrierType">
+        <xs:complexContent>
+            <xs:extension base="RessourceType"/>
+        </xs:complexContent>
+    </xs:complexType>
+    <xs:complexType name="TracteurType">
+        <xs:complexContent>
+            <xs:extension base="RessourceType"/>
+        </xs:complexContent>
+    </xs:complexType>
+    <xs:complexType name="BenneType">
+        <xs:complexContent>
+            <xs:extension base="RessourceType">
+                <xs:sequence>
+                    <xs:element name="capacite" type="xs:decimal"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+    <xs:complexType name="MaterielType">
+        <xs:complexContent>
+            <xs:extension base="RessourceType"/>
+        </xs:complexContent>
+    </xs:complexType>
+    <xs:complexType name="AffectationType">
+        <xs:sequence>
+            <xs:element name="dateDebut" type="xs:date"/>
+            <xs:element name="dateFin" type="xs:date"/>
+            <xs:element name="statut" type="StatutAffectationEnum"/>
+            <xs:element name="ressourceRef" type="xs:IDREF"/>
+            <xs:element name="demandeurRef" type="xs:IDREF" minOccurs="0"/>
+            <xs:element name="dateDebutProposee" type="xs:date" minOccurs="0"/>
+            <xs:element name="dateFinProposee" type="xs:date" minOccurs="0"/>
+            <xs:element name="ressourceProposeeRef" type="xs:IDREF" minOccurs="0"/>
+            <xs:element name="messages" minOccurs="0">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="message" minOccurs="0" maxOccurs="unbounded">
+                            <xs:complexType>
+                                <xs:sequence>
+                                    <xs:element name="dateEnvoi" type="xs:dateTime"/>
+                                    <xs:element name="contenu" type="xs:string"/>
+                                    <xs:element name="auteurNom" type="xs:string"/>
+                                    <xs:element name="auteurRole" type="xs:string"/>
+                                </xs:sequence>
+                                <xs:attribute name="idMessage" type="xs:ID" use="required"/>
+                            </xs:complexType>
+                        </xs:element>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+        <xs:attribute name="idAffectation" type="xs:ID" use="required"/>
+    </xs:complexType>
+    <xs:complexType name="TourneeType">
+        <xs:sequence>
+            <xs:element name="dateDebut" type="xs:date"/>
+            <xs:element name="dateFin" type="xs:date"/>
+            <xs:element name="avancement" type="PourcentageType"/>
+            <xs:element name="statut" type="StatutTourneeEnum"/>
+            <xs:element name="superviseurRef" type="xs:IDREF"/>
+            <xs:element name="alerteRef" type="xs:IDREF" minOccurs="0"/>
+            <xs:element name="recoltesRefs">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="recolteRef" type="xs:IDREF" minOccurs="0" maxOccurs="unbounded"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="affectations">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="affectation" type="AffectationType" minOccurs="1" maxOccurs="unbounded"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+        <xs:attribute name="idTournee" type="xs:ID" use="required"/>
+    </xs:complexType>
+
+    <xs:element name="chefEquipeDocument">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="acteur" type="UtilisateurType"/>
+                <xs:element name="recoltes" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="recolte" type="RecolteType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="tournees" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="tournee" type="TourneeType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="ressources" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                                <xs:element name="ouvrier" type="OuvrierType"/>
+                                <xs:element name="tracteur" type="TracteurType"/>
+                                <xs:element name="benne" type="BenneType"/>
+                                <xs:element name="materiel" type="MaterielType"/>
+                            </xs:choice>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<meteoMaturiteSync>
+    <sourceSysteme>Station-Meteo-Sfax-Capteurs-v2</sourceSysteme>
+    <dateGeneration>2026-12-05T18:15:00</dateGeneration>
+    <mesure>
+        <vergerId>V3</vergerId>
+        <maturitePourcent>91.5</maturitePourcent>
+        <pluieMm>2.0</pluieMm>
+        <risqueRavageur>false</risqueRavageur>
+        <commentaire>Maturité optimale atteinte sur Domaine Agareb Oliviers.</commentaire>
+    </mesure>
+    <mesure>
+        <vergerId>V4</vergerId>
+        <maturitePourcent>78.0</maturitePourcent>
+        <pluieMm>24.5</pluieMm>
+        <risqueRavageur>true</risqueRavageur>
+        <commentaire>Forte pluie + risque mouche de l'olive détecté à El Hencha.</commentaire>
+    </mesure>
+</meteoMaturiteSync>

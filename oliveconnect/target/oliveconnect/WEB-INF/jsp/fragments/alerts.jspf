@@ -1,0 +1,19 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:if test="${not empty sessionScope.flashSuccess}">
+    <div class="alert alert-success alert-olive-success alert-dismissible fade show shadow-sm d-flex align-items-center gap-3" role="status">
+        <span class="alert-olive-success-icon" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+        <span class="flex-grow-1">${sessionScope.flashSuccess}</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+    <c:remove var="flashSuccess" scope="session"/>
+</c:if>
+<c:if test="${not empty sessionScope.flashError}">
+    <c:if test="${sessionScope.flashError ne 'Erreur : La réception de cette benne pour cette tournée est déjà enregistrée.'}">
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>${sessionScope.flashError}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </c:if>
+    <c:remove var="flashError" scope="session"/>
+</c:if>

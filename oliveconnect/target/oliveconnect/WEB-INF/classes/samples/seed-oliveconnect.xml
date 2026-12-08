@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oliveConnect>
+    <dateExport>2026-12-05T18:00:00</dateExport>
+
+    <utilisateurs>
+        <agriculteur id="U1">
+            <nom>Ben Salah</nom>
+            <prenom>Mohamed</prenom>
+            <email>mohamed.bensalah@oliveconnect.tn</email>
+            <motDePasseHash>demo123</motDePasseHash>
+            <role>AGRICULTEUR</role>
+            <telephone>+216 22 410 112</telephone>
+            <region>Sfax Nord - Sakiet Ezzit</region>
+        </agriculteur>
+        <agriculteur id="U2">
+            <nom>Trabelsi</nom>
+            <prenom>Fatma</prenom>
+            <email>fatma.trabelsi@oliveconnect.tn</email>
+            <motDePasseHash>demo123</motDePasseHash>
+            <role>AGRICULTEUR</role>
+            <telephone>+216 55 820 334</telephone>
+            <region>Agareb</region>
+        </agriculteur>
+        <utilisateur id="U3">
+            <nom>Kammoun</nom>
+            <prenom>Sami</prenom>
+            <email>collecte@oliveconnect.tn</email>
+            <motDePasseHash>demo123</motDePasseHash>
+            <role>RESPONSABLE_COLLECTE</role>
+        </utilisateur>
+        <utilisateur id="U4">
+            <nom>Gargouri</nom>
+            <prenom>Youssef</prenom>
+            <email>chef@oliveconnect.tn</email>
+            <motDePasseHash>demo123</motDePasseHash>
+            <role>CHEF_EQUIPE</role>
+        </utilisateur>
+        <utilisateur id="U5">
+            <nom>Mnif</nom>
+            <prenom>Amira</prenom>
+            <email>logistique@oliveconnect.tn</email>
+            <motDePasseHash>demo123</motDePasseHash>
+            <role>RESPONSABLE_LOGISTIQUE</role>
+        </utilisateur>
+        <utilisateur id="U6">
+            <nom>Sellami</nom>
+            <prenom>Karim</prenom>
+            <email>pressoir@oliveconnect.tn</email>
+            <motDePasseHash>demo123</motDePasseHash>
+            <role>RESPONSABLE_PRESSOIR</role>
+        </utilisateur>
+        <utilisateur id="U7">
+            <nom>Jedidi</nom>
+            <prenom>Nour</prenom>
+            <email>admin@oliveconnect.tn</email>
+            <motDePasseHash>admin123</motDePasseHash>
+            <role>ADMIN</role>
+        </utilisateur>
+    </utilisateurs>
+
+    <demandesInscription>
+        <demandeInscription idDemande="D1">
+            <nomComplet>Hedi Chakroun</nomComplet>
+            <email>hedi.chakroun@sfax-agro.tn</email>
+            <dateDemande>2026-12-03</dateDemande>
+            <statut>En attente</statut>
+        </demandeInscription>
+    </demandesInscription>
+
+    <vergers>
+        <verger idVerger="V1">
+            <nom>Verger El Amen</nom>
+            <superficie>14.5</superficie>
+            <localisation>Sakiet Ezzit, Route de Tunis km 12, Sfax</localisation>
+            <latitude>34.8152</latitude>
+            <longitude>10.7618</longitude>
+            <variete>Chemlali Sfax</variete>
+            <maturite>88.5</maturite>
+            <proprietaireRef>U1</proprietaireRef>
+        </verger>
+        <verger idVerger="V2">
+            <nom>Verger Chaal Sud</nom>
+            <superficie>22.0</superficie>
+            <localisation>Domaine Chaal, Bir Ali Ben Khalifa, Sfax</localisation>
+            <latitude>34.5680</latitude>
+            <longitude>10.3210</longitude>
+            <variete>Chemlali</variete>
+            <maturite>94.0</maturite>
+            <proprietaireRef>U1</proprietaireRef>
+        </verger>
+        <verger idVerger="V3">
+            <nom>Domaine Agareb Oliviers</nom>
+            <superficie>9.8</superficie>
+            <localisation>Agareb Centre, Sfax</localisation>
+            <latitude>34.7440</latitude>
+            <longitude>10.4615</longitude>
+            <variete>Koroneiki</variete>
+            <maturite>72.0</maturite>
+            <proprietaireRef>U2</proprietaireRef>
+        </verger>
+        <verger idVerger="V4">
+            <nom>Parcelle El Hencha</nom>
+            <superficie>16.2</superficie>
+            <localisation>El Hencha, Sfax</localisation>
+            <latitude>35.1180</latitude>
+            <longitude>10.7450</longitude>
+            <variete>Chetoui</variete>
+            <maturite>61.0</maturite>
+            <proprietaireRef>U2</proprietaireRef>
+        </verger>
+    </vergers>
+
+    <alertes>
+        <alerte idAlerte="A1">
+            <type>maturité optimale</type>
+            <description>Taux de maturité à 94% sur Domaine Chaal Sud. Récolte urgente recommandée.</description>
+            <dateSignalement>2026-12-04T09:15:00</dateSignalement>
+            <statut>Nouvelle</statut>
+            <vergerRef>V2</vergerRef>
+        </alerte>
+        <alerte idAlerte="A2">
+            <type>pluie</type>
+            <description>Averses prévues sous 48h sur Sakiet Ezzit, risque de chute des olives mûres.</description>
+            <dateSignalement>2026-12-04T14:30:00</dateSignalement>
+            <statut>En cours de traitement</statut>
+            <vergerRef>V1</vergerRef>
+        </alerte>
+    </alertes>
+
+    <recoltes>
+        <recolte idRecolte="R1">
+            <dateDeclaration>2026-12-01</dateDeclaration>
+            <type>planifiée</type>
+            <quantiteEstimee>6500</quantiteEstimee>
+            <quantiteRecoltee>4200</quantiteRecoltee>
+            <statut>En cours</statut>
+            <vergerRef>V1</vergerRef>
+        </recolte>
+        <recolte idRecolte="R2">
+            <dateDeclaration>2026-12-04</dateDeclaration>
+            <type>urgente</type>
+            <quantiteEstimee>9800</quantiteEstimee>
+            <quantiteRecoltee>0</quantiteRecoltee>
+            <statut>Validée</statut>
+            <vergerRef>V2</vergerRef>
+        </recolte>
+        <recolte idRecolte="R3">
+            <dateDeclaration>2026-12-05</dateDeclaration>
+            <type>planifiée</type>
+            <quantiteEstimee>3400</quantiteEstimee>
+            <quantiteRecoltee>0</quantiteRecoltee>
+            <statut>En attente</statut>
+            <vergerRef>V3</vergerRef>
+        </recolte>
+    </recoltes>
+
+    <ressources>
+        <ouvrier idRessource="RES1">
+            <nom>Équipe Récolte Sfax-A (12 ouvriers)</nom>
+            <etat>En mission</etat>
+        </ouvrier>
+        <tracteur idRessource="RES2">
+            <nom>Tracteur Massey Ferguson 290</nom>
+            <etat>En mission</etat>
+        </tracteur>
+        <benne idRessource="RES3">
+            <nom>Benne Basculante 8T #01</nom>
+            <etat>En mission</etat>
+            <capacite>8000</capacite>
+        </benne>
+        <benne idRessource="RES4">
+            <nom>Benne Basculante 10T #02</nom>
+            <etat>Disponible</etat>
+            <capacite>10000</capacite>
+        </benne>
+        <materiel idRessource="RES5">
+            <nom>Kit Filets &amp; Vibreurs Pneumatiques #03</nom>
+            <etat>Disponible</etat>
+        </materiel>
+    </ressources>
+
+    <tournees>
+        <tournee idTournee="T1">
+            <dateDebut>2026-12-05</dateDebut>
+            <dateFin>2026-12-06</dateFin>
+            <avancement>65</avancement>
+            <statut>En cours</statut>
+            <superviseurRef>U4</superviseurRef>
+            <recoltesRefs>
+                <recolteRef>R1</recolteRef>
+            </recoltesRefs>
+            <affectations>
+                <affectation idAffectation="AF1">
+                    <dateDebut>2026-12-05</dateDebut>
+                    <dateFin>2026-12-06</dateFin>
+                    <statut>En cours</statut>
+                    <ressourceRef>RES1</ressourceRef>
+                </affectation>
+                <affectation idAffectation="AF2">
+                    <dateDebut>2026-12-05</dateDebut>
+                    <dateFin>2026-12-06</dateFin>
+                    <statut>En cours</statut>
+                    <ressourceRef>RES3</ressourceRef>
+                </affectation>
+            </affectations>
+        </tournee>
+    </tournees>
+
+    <pressoirs>
+        <pressoir idPressoir="P1">
+            <nom>Huilerie Coopérative Sfax Centre</nom>
+            <capaciteTraitement>25000</capaciteTraitement>
+        </pressoir>
+        <pressoir idPressoir="P2">
+            <nom>Pressoir Moderne Agareb</nom>
+            <capaciteTraitement>18000</capaciteTraitement>
+        </pressoir>
+    </pressoirs>
+
+    <receptions>
+        <reception idReception="REC1">
+            <dateReception>2026-12-05T11:30:00</dateReception>
+            <poids>4200</poids>
+            <qualite>Extra Vierge</qualite>
+            <tourneeRef>T1</tourneeRef>
+            <benneRef>RES3</benneRef>
+            <pressoirRef>P1</pressoirRef>
+        </reception>
+    </receptions>
+
+    <notifications>
+        <notification idNotification="N1">
+            <message>Votre récolte R1 sur Verger El Amen est en cours de collecte (Tournée T1).</message>
+            <dateEnvoi>2026-12-05T08:00:00</dateEnvoi>
+            <lue>false</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+    </notifications>
+
+    <echangesXML>
+        <echangeXML idEchange="EX1">
+            <dateEchange>2026-12-05T07:45:00</dateEchange>
+            <typeFlux>INITIALISATION_BASEX</typeFlux>
+            <statut>VALIDE_XSD</statut>
+            <details>Initialisation de la base XML oliveconnect conforme à oliveconnect.xsd</details>
+            <superviseurRef>U7</superviseurRef>
+        </echangeXML>
+    </echangesXML>
+</oliveConnect>

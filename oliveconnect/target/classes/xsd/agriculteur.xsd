@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+    <xs:simpleType name="RoleUtilisateurEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="AGRICULTEUR"/>
+            <xs:enumeration value="RESPONSABLE_COLLECTE"/>
+            <xs:enumeration value="CHEF_EQUIPE"/>
+            <xs:enumeration value="RESPONSABLE_LOGISTIQUE"/>
+            <xs:enumeration value="RESPONSABLE_PRESSOIR"/>
+            <xs:enumeration value="ADMIN"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="TypeRecolteEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="planifiée"/>
+            <xs:enumeration value="urgente"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="StatutRecolteEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="En attente"/>
+            <xs:enumeration value="Validée"/>
+            <xs:enumeration value="Refusée"/>
+            <xs:enumeration value="Annulée"/>
+            <xs:enumeration value="Planifiée"/>
+            <xs:enumeration value="En cours"/>
+            <xs:enumeration value="Récoltée"/>
+            <xs:enumeration value="Réceptionnée"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="StatutAlerteEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Nouvelle"/>
+            <xs:enumeration value="En cours de traitement"/>
+            <xs:enumeration value="En attente de complément"/>
+            <xs:enumeration value="Traitée"/>
+            <xs:enumeration value="Classée sans suite"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="TypeAlerteEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="maturité optimale"/>
+            <xs:enumeration value="pluie"/>
+            <xs:enumeration value="ravageurs"/>
+            <xs:enumeration value="autre"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="PourcentageType">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0"/>
+            <xs:maxInclusive value="100"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="UtilisateurType">
+        <xs:sequence>
+            <xs:element name="nom" type="xs:string"/>
+            <xs:element name="prenom" type="xs:string"/>
+            <xs:element name="email" type="xs:string"/>
+            <xs:element name="motDePasseHash" type="xs:string"/>
+            <xs:element name="role" type="RoleUtilisateurEnum"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="xs:ID" use="required"/>
+    </xs:complexType>
+    <xs:complexType name="AgriculteurType">
+        <xs:complexContent>
+            <xs:extension base="UtilisateurType">
+                <xs:sequence>
+                    <xs:element name="telephone" type="xs:string" minOccurs="0"/>
+                    <xs:element name="region" type="xs:string" minOccurs="0"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+    <xs:complexType name="VergerType">
+        <xs:sequence>
+            <xs:element name="nom" type="xs:string" minOccurs="0"/>
+            <xs:element name="superficie" type="xs:decimal"/>
+            <xs:element name="localisation" type="xs:string"/>
+            <xs:element name="latitude" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="longitude" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="variete" type="xs:string"/>
+            <xs:element name="maturite" type="PourcentageType"/>
+            <xs:element name="proprietaireRef" type="xs:IDREF"/>
+        </xs:sequence>
+        <xs:attribute name="idVerger" type="xs:ID" use="required"/>
+    </xs:complexType>
+    <xs:complexType name="AlerteType">
+        <xs:sequence>
+            <xs:element name="type" type="TypeAlerteEnum"/>
+            <xs:element name="description" type="xs:string"/>
+            <xs:element name="dateSignalement" type="xs:dateTime"/>
+            <xs:element name="statut" type="StatutAlerteEnum"/>
+            <xs:element name="vergerRef" type="xs:IDREF"/>
+        </xs:sequence>
+        <xs:attribute name="idAlerte" type="xs:ID" use="required"/>
+    </xs:complexType>
+    <xs:complexType name="RecolteType">
+        <xs:sequence>
+            <xs:element name="dateDeclaration" type="xs:date"/>
+            <xs:element name="type" type="TypeRecolteEnum"/>
+            <xs:element name="quantiteEstimee" type="xs:decimal"/>
+            <xs:element name="quantiteRecoltee" type="xs:decimal"/>
+            <xs:element name="statut" type="StatutRecolteEnum"/>
+            <xs:element name="vergerRef" type="xs:IDREF"/>
+        </xs:sequence>
+        <xs:attribute name="idRecolte" type="xs:ID" use="required"/>
+    </xs:complexType>
+    <xs:complexType name="NotificationType">
+        <xs:sequence>
+            <xs:element name="message" type="xs:string"/>
+            <xs:element name="dateEnvoi" type="xs:dateTime"/>
+            <xs:element name="lue" type="xs:boolean"/>
+            <xs:element name="destinataireRef" type="xs:IDREF"/>
+        </xs:sequence>
+        <xs:attribute name="idNotification" type="xs:ID" use="required"/>
+    </xs:complexType>
+
+    <xs:element name="agriculteurDocument">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="acteur" type="AgriculteurType"/>
+                <xs:element name="vergers" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="verger" type="VergerType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="alertes" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="alerte" type="AlerteType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="recoltes" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="recolte" type="RecolteType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="notifications" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="notification" type="NotificationType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

@@ -1,0 +1,116 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<nav class="navbar navbar-expand-lg navbar-dark navbar-olive sticky-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="${pageContext.request.contextPath}/index">
+            <i class="bi bi-tree-fill text-warning"></i>
+            <span>OliveConnect</span>
+            <span class="badge bg-light text-dark fw-normal d-none d-md-inline" style="font-size: 0.7rem;">Sfax</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <c:if test="${empty sessionScope.currentUser}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="${pageContext.request.contextPath}/index">
+                            <i class="bi bi-map me-1"></i>Carte Publique (Visiteur)
+                        </a>
+                    </li>
+                </c:if>
+                <c:if test="${not empty sessionScope.currentUser}">
+                    <c:set var="role" value="${sessionScope.currentUser.role}"/>
+                    <li class="nav-item">
+                        <a class="nav-link" href="${pageContext.request.contextPath}/dashboard?tab=overview">
+                            <i class="bi bi-speedometer2 me-1"></i>Tableau de bord
+                        </a>
+                    </li>
+                    <c:if test="${role == 'AGRICULTEUR' || role == 'RESPONSABLE_COLLECTE'}">
+                        <li class="nav-item">
+                            <a class="nav-link" href="${pageContext.request.contextPath}/dashboard?tab=vergers">
+                                <i class="bi bi-geo-alt me-1"></i>${role == 'AGRICULTEUR' ? 'Mes Vergers & Alertes' : 'Vergers & Alertes'}
+                            </a>
+                        </li>
+                    </c:if>
+                    <c:if test="${role == 'AGRICULTEUR' || role == 'RESPONSABLE_COLLECTE' || role == 'CHEF_EQUIPE'}">
+                        <li class="nav-item">
+                            <a class="nav-link" href="${pageContext.request.contextPath}/dashboard?tab=recoltes">
+                                <i class="bi bi-truck me-1"></i>${role == 'CHEF_EQUIPE' ? 'Suivi Tournées' : 'Récoltes & Tournées'}
+                            </a>
+                        </li>
+                    </c:if>
+                    <c:if test="${role == 'RESPONSABLE_LOGISTIQUE' || role == 'RESPONSABLE_PRESSOIR'}">
+                        <li class="nav-item">
+                            <a class="nav-link" href="${pageContext.request.contextPath}/dashboard?tab=ressources">
+                                <i class="bi bi-tools me-1"></i>${role == 'RESPONSABLE_LOGISTIQUE' ? 'Ressources & Calendrier' : 'Pressoirs & Réceptions'}
+                            </a>
+                        </li>
+                    </c:if>
+                    <c:if test="${role == 'ADMIN'}">
+                        <li class="nav-item">
+                            <a class="nav-link" href="${pageContext.request.contextPath}/dashboard?tab=admin">
+                                <i class="bi bi-people me-1"></i>Comptes &amp; Demandes
+                            </a>
+                        </li>
+                    </c:if>
+                </c:if>
+            </ul>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge ${basexConnected ? 'bg-success' : 'bg-warning text-dark'}" title="${basexStatus}">
+                    <i class="bi bi-database-check me-1"></i>${basexConnected ? 'BaseX: oliveconnect' : 'Mode secours local'}
+                </span>
+                <button type="button" class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#helpModal">
+                    <i class="bi bi-question-circle me-1"></i>Aide
+                </button>
+                <c:if test="${empty sessionScope.currentUser}">
+                    <a href="${pageContext.request.contextPath}/login" class="btn btn-sm btn-light text-dark fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Connexion
+                    </a>
+                    <a href="${pageContext.request.contextPath}/signup" class="btn btn-sm btn-warning text-dark fw-semibold">
+                        <i class="bi bi-person-plus me-1"></i>S'inscrire
+                    </a>
+                </c:if>
+                <c:if test="${not empty sessionScope.currentUser}">
+                    <span class="badge badge-role px-2 py-2">
+                        <i class="bi bi-person-circle me-1"></i>${sessionScope.currentUser.nomComplet} (${sessionScope.currentUser.role})
+                    </span>
+                    <form method="post" action="${pageContext.request.contextPath}/auth" class="m-0">
+                        <input type="hidden" name="action" value="logout"/>
+                        <button class="btn btn-sm btn-light text-dark fw-semibold" type="submit" title="Déconnexion">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </button>
+                    </form>
+                </c:if>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Aide en ligne contextuelle -->
+<div class="modal fade" id="helpModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Aide en ligne — OliveConnect</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>1. Acteurs &amp; Rôles</h6>
+                <ul>
+                    <li><strong>Visiteur</strong> : consulte la carte publique des vergers et soumet une demande d'inscription.</li>
+                    <li><strong>Agriculteur (adhérent)</strong> : propriétaire ou exploitant de vergers, il les enregistre, déclare des récoltes planifiées ou urgentes, signale la maturité ou un problème avec géolocalisation, reçoit des notifications et suit l'avancement des collectes.</li>
+                    <li><strong>Responsable de collecte</strong> : valide les demandes, planifie les collectes selon la maturité et la disponibilité des ressources (ouvriers, tracteurs, bennes), constitue les tournées et traite les alertes.</li>
+                    <li><strong>Chef d'équipe de récolte</strong> : supervise les tournées sur le terrain et met à jour l'avancement ainsi que les quantités récoltées.</li>
+                    <li><strong>Responsable logistique</strong> : gère les ouvriers, tracteurs, bennes, matériel et le calendrier des ressources.</li>
+                    <li><strong>Responsable du pressoir</strong> : confirme la réception, enregistre le poids et la qualité des olives et communique la capacité de traitement disponible.</li>
+                    <li><strong>Administrateur</strong> : contrôle et maintient le système, valide les inscriptions et gère les comptes.</li>
+                </ul>
+                <h6>2. Déroulement d'une collecte</h6>
+                <p>Tout commence par l'inscription d'une récolte planifiée ou urgente, ou par un signalement de maturité émis par l'agriculteur. Le Responsable de collecte examine la demande, puis planifie la tournée selon la maturité des vergers et la disponibilité des ressources. L'agriculteur reçoit une notification de la collecte prévue dans son verger et peut consulter, modifier ou annuler sa récolte avant le démarrage de la tournée.</p>
+                <p>Chaque tournée est pilotée par un Chef d'équipe de récolte, chargé de la supervision sur le terrain, de la mise à jour de l'avancement et des quantités récoltées.</p>
+                <p>Les olives sont ensuite acheminées vers un pressoir. Le Responsable du pressoir confirme la réception, enregistre le poids et la qualité, puis communique la capacité de traitement disponible.</p>
+            </div>
+        </div>
+    </div>
+</div>

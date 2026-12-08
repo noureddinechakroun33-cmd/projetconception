@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oliveConnect>
+    <utilisateurs>
+        <agriculteur id="U8">
+            <nom>test</nom>
+            <prenom>test</prenom>
+            <email>test@example.test</email>
+            <motDePasseHash>not-used-by-import</motDePasseHash>
+            <role>AGRICULTEUR</role>
+        </agriculteur>
+    </utilisateurs>
+    <vergers>
+        <verger idVerger="V99">
+            <nom>Verger XML Démonstration</nom>
+            <superficie>5.0</superficie>
+            <localisation>Parcelle de démonstration, Sfax</localisation>
+            <latitude>34.8000</latitude>
+            <longitude>10.7000</longitude>
+            <variete>Chemlali</variete>
+            <maturite>40.0</maturite>
+            <proprietaireRef>U8</proprietaireRef>
+        </verger>
+    </vergers>
+</oliveConnect>

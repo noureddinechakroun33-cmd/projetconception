@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+    <xs:element name="pressoirSync">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="sourceSysteme" type="xs:string"/>
+                <xs:element name="dateSynchronisation" type="xs:dateTime"/>
+                <xs:element name="pressoirUpdate" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="pressoirId" type="xs:string"/>
+                            <xs:element name="capaciteTraitement">
+                                <xs:simpleType>
+                                    <xs:restriction base="xs:decimal">
+                                        <xs:minInclusive value="0"/>
+                                    </xs:restriction>
+                                </xs:simpleType>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="receptionLot" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="tourneeId" type="xs:string"/>
+                            <xs:element name="benneId" type="xs:string"/>
+                            <xs:element name="pressoirId" type="xs:string"/>
+                            <xs:element name="poidsKg">
+                                <xs:simpleType>
+                                    <xs:restriction base="xs:decimal">
+                                        <xs:minExclusive value="0"/>
+                                    </xs:restriction>
+                                </xs:simpleType>
+                            </xs:element>
+                            <xs:element name="qualite">
+                                <xs:simpleType>
+                                    <xs:restriction base="xs:string">
+                                        <xs:enumeration value="Extra Vierge"/>
+                                        <xs:enumeration value="Vierge"/>
+                                        <xs:enumeration value="Vierge Courante"/>
+                                    </xs:restriction>
+                                </xs:simpleType>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

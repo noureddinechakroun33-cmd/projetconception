@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<meteoMaturiteSync>
+    <sourceSysteme>Capteur-Defectueux</sourceSysteme>
+    <dateGeneration>2026-12-05T18:20:00</dateGeneration>
+    <mesure>
+        <vergerId>V3</vergerId>
+        <maturitePourcent>145.0</maturitePourcent>
+        <pluieMm>-5.0</pluieMm>
+        <risqueRavageur>inconnu</risqueRavageur>
+    </mesure>
+</meteoMaturiteSync>

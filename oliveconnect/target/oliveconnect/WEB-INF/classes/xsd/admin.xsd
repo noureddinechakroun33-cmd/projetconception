@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+    <xs:simpleType name="RoleUtilisateurEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="AGRICULTEUR"/>
+            <xs:enumeration value="RESPONSABLE_COLLECTE"/>
+            <xs:enumeration value="CHEF_EQUIPE"/>
+            <xs:enumeration value="RESPONSABLE_LOGISTIQUE"/>
+            <xs:enumeration value="RESPONSABLE_PRESSOIR"/>
+            <xs:enumeration value="ADMIN"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="UtilisateurType">
+        <xs:sequence>
+            <xs:element name="nom" type="xs:string"/>
+            <xs:element name="prenom" type="xs:string"/>
+            <xs:element name="email" type="xs:string"/>
+            <xs:element name="motDePasseHash" type="xs:string"/>
+            <xs:element name="role" type="RoleUtilisateurEnum"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="xs:ID" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="AgriculteurType">
+        <xs:complexContent>
+            <xs:extension base="UtilisateurType">
+                <xs:sequence>
+                    <xs:element name="telephone" type="xs:string" minOccurs="0"/>
+                    <xs:element name="region" type="xs:string" minOccurs="0"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="DemandeInscriptionType">
+        <xs:sequence>
+            <xs:element name="nomComplet" type="xs:string" minOccurs="0"/>
+            <xs:element name="nom" type="xs:string" minOccurs="0"/>
+            <xs:element name="prenom" type="xs:string" minOccurs="0"/>
+            <xs:element name="email" type="xs:string"/>
+            <xs:element name="telephone" type="xs:string" minOccurs="0"/>
+            <xs:element name="region" type="xs:string" minOccurs="0"/>
+            <xs:element name="motDePasse" type="xs:string" minOccurs="0"/>
+            <xs:element name="dateDemande" type="xs:date"/>
+            <xs:element name="statut" type="xs:string"/>
+        </xs:sequence>
+        <xs:attribute name="idDemande" type="xs:ID" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="EchangeXMLType">
+        <xs:sequence>
+            <xs:element name="dateEchange" type="xs:dateTime"/>
+            <xs:element name="typeFlux" type="xs:string"/>
+            <xs:element name="statut" type="xs:string"/>
+            <xs:element name="details" type="xs:string" minOccurs="0"/>
+            <xs:element name="superviseurRef" type="xs:IDREF" minOccurs="0"/>
+        </xs:sequence>
+        <xs:attribute name="idEchange" type="xs:ID" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="NotificationType">
+        <xs:sequence>
+            <xs:element name="message" type="xs:string"/>
+            <xs:element name="dateEnvoi" type="xs:dateTime"/>
+            <xs:element name="lue" type="xs:boolean"/>
+            <xs:element name="destinataireRef" type="xs:IDREF"/>
+        </xs:sequence>
+        <xs:attribute name="idNotification" type="xs:ID" use="required"/>
+    </xs:complexType>
+
+    <xs:element name="adminDocument">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="acteur" type="UtilisateurType"/>
+                <xs:element name="utilisateurs" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                                <xs:element name="utilisateur" type="UtilisateurType"/>
+                                <xs:element name="agriculteur" type="AgriculteurType"/>
+                            </xs:choice>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="demandesInscription" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="demandeInscription" type="DemandeInscriptionType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="echangesXML" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="echangeXML" type="EchangeXMLType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="notifications" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="notification" type="NotificationType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

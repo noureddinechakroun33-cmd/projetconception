@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oliveConnect>
+    <ressources>
+        <benne idRessource="RES6">
+            <nom>Benne XML Démonstration</nom>
+            <etat>Disponible</etat>
+            <capacite>4500</capacite>
+        </benne>
+    </ressources>
+</oliveConnect>
