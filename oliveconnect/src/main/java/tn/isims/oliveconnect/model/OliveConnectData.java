@@ -1,6 +1,7 @@
 package tn.isims.oliveconnect.model;
 
 import jakarta.xml.bind.annotation.*;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -100,7 +101,6 @@ public class OliveConnectData {
 
     public boolean canDeclareRecolteForVerger(String vergerId) {
         return vergerId != null && !vergerId.isBlank()
-                && !hasRecolteForVerger(vergerId)
                 && "Non récolté".equals(statutRecoltePourVerger(vergerId));
     }
 
@@ -177,6 +177,28 @@ public class OliveConnectData {
                         .anyMatch(affectation -> affectation.reservesResource(resourceId)));
     }
 
+    public void cancelAffectation(Tournee tournee, Affectation affectation) {
+        if (tournee == null || affectation == null || !tournee.getAffectations().contains(affectation)) {
+            throw new IllegalArgumentException("Affectation introuvable pour cette tournée.");
+        }
+        if (!"Planifiée".equals(tournee.getStatut()) || !affectation.isReservationActive()
+                || affectation.getRessourceRef() == null) {
+            throw new IllegalStateException("Seule une ressource active d'une tournée planifiée peut être désaffectée.");
+        }
+        Ressource assignedResource = affectation.getRessourceRef();
+        Ressource proposedResource = affectation.getRessourceProposeeRef();
+        affectation.setStatut("Annulée");
+        affectation.clearProposedChanges();
+        releaseResourceIfUnused(assignedResource);
+        releaseResourceIfUnused(proposedResource);
+    }
+
+    public void releaseResourceIfUnused(Ressource resource) {
+        if (resource != null && !hasRessourceInActiveTournee(resource.getIdRessource())) {
+            resource.setEtat("Disponible");
+        }
+    }
+
     private boolean tourneeContainsVerger(Tournee tournee, String vergerId) {
         return (tournee.getAlerteRef() != null && tournee.getAlerteRef().getVergerRef() != null
                 && vergerId.equals(tournee.getAlerteRef().getVergerRef().getIdVerger()))
@@ -229,5 +251,19 @@ public class OliveConnectData {
         return receptions.stream().anyMatch(reception ->
                 reception.getTourneeRef() != null
                         && tourneeId.equals(reception.getTourneeRef().getIdTournee()));
+    }
+
+    public boolean canConfirmReception(Tournee tournee, double poids) {
+        if (tournee == null || tournee.getIdTournee() == null
+                || !Double.isFinite(poids) || poids <= 0
+                || hasReceptionForTournee(tournee.getIdTournee())) {
+            return false;
+        }
+        double quantiteRecoltee = tournee.getQuantiteRecolteeTotale();
+        if (!Double.isFinite(quantiteRecoltee) || quantiteRecoltee <= 0) {
+            return false;
+        }
+        return BigDecimal.valueOf(poids)
+                .compareTo(BigDecimal.valueOf(quantiteRecoltee)) == 0;
     }
 }

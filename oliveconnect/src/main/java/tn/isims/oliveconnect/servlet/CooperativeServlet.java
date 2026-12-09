@@ -107,9 +107,6 @@ public class CooperativeServlet extends HttpServlet {
                     if (verger == null) throw new IllegalArgumentException("Verger introuvable.");
                     requireOwnedVerger(currentUser, verger);
                     if (!data.canDeclareRecolteForVerger(verger.getIdVerger())) {
-                        if (data.hasRecolteForVerger(verger.getIdVerger())) {
-                            throw new IllegalStateException("Une récolte a déjà été déclarée pour ce verger.");
-                        }
                         throw new IllegalStateException("Impossible de déclarer une récolte : le statut du verger est « "
                                 + data.statutRecoltePourVerger(verger.getIdVerger()) + " ».");
                     }
@@ -363,6 +360,9 @@ public class CooperativeServlet extends HttpServlet {
                     requireRole(currentUser, "CHEF_EQUIPE");
                     Tournee t = data.findTournee(req.getParameter("tourneeId"));
                     if (t == null) throw new IllegalArgumentException("Tournée introuvable.");
+                    if ("Terminée".equals(t.getStatut())) {
+                        throw new IllegalStateException("Une tournée terminée ne peut plus être modifiée.");
+                    }
                     double av = Double.parseDouble(req.getParameter("avancement"));
                     String st = Tournee.statutPourAvancement(av);
                     Map<String, Double> quantitesRecoltees = new LinkedHashMap<>();
@@ -637,25 +637,20 @@ public class CooperativeServlet extends HttpServlet {
                             nowIso, firstTourneeVerger(t));
                     saveAndFlash(data, session, "Demande de remplacement envoyée à la logistique.");
                 }
-                case "requestAffectationRemoval" -> {
+                case "removeAffectation" -> {
                     requireRole(currentUser, "RESPONSABLE_COLLECTE");
                     String affectationId = req.getParameter("affectationId");
                     Tournee t = findTourneeForAffectation(data, affectationId);
                     Affectation affectation = findAffectation(data, affectationId);
-                    if (t == null || affectation == null || !"Planifiée".equals(t.getStatut())
-                            || !Affectation.VALIDEE.equals(affectation.getStatut())) {
-                        throw new IllegalStateException(
-                                "Une ressource ne peut être retirée que d'une tournée planifiée avec l'accord de la logistique.");
+                    if (t == null || affectation == null) {
+                        throw new IllegalArgumentException("Affectation introuvable.");
                     }
                     affectation.setDemandeurRef(currentUser);
-                    affectation.setStatut(Affectation.SUPPRESSION_DEMANDEE);
+                    data.cancelAffectation(t, affectation);
                     addAffectationMessage(data, affectation, currentUser,
-                            "Demande de retrait de ressource envoyée à la logistique.", nowIso);
-                    notifyResourceManagers(data, currentUser.getNomComplet()
-                            + " demande le retrait de la ressource "
-                            + affectation.getRessourceRef().getNom() + " de la tournée "
-                            + t.getIdTournee() + ".", nowIso, firstTourneeVerger(t));
-                    saveAndFlash(data, session, "Demande de retrait envoyée à la logistique.");
+                            "Ressource désaffectée directement par " + currentUser.getNomComplet() + ".", nowIso);
+                    saveAndFlash(data, session,
+                            "Ressource désaffectée. Elle est disponible si aucune autre tournée ne l'utilise.");
                 }
                 case "reviewAffectation" -> {
                     requireRole(currentUser, "RESPONSABLE_LOGISTIQUE");
@@ -917,13 +912,27 @@ public class CooperativeServlet extends HttpServlet {
                         throw new IllegalStateException(
                                 "Une réception ne peut être confirmée que pour une tournée terminée.");
                     }
-                    if (data.hasReceptionForTourneeAndBenne(t.getIdTournee(), b.getIdRessource())) {
+                    if (data.hasReceptionForTournee(t.getIdTournee())) {
                         throw new IllegalStateException(
-                                "La réception de cette benne pour cette tournée est déjà enregistrée.");
+                                "La réception de cette tournée est déjà enregistrée.");
                     }
                     double poids = Double.parseDouble(req.getParameter("poids"));
                     if (!Double.isFinite(poids) || poids <= 0) {
                         throw new IllegalArgumentException("Le poids reçu doit être supérieur à zéro.");
+                    }
+                    double quantiteRecoltee = t.getQuantiteRecolteeTotale();
+                    if (!Double.isFinite(quantiteRecoltee)) {
+                        throw new IllegalStateException(
+                                "La quantité récoltée déclarée pour cette tournée est invalide.");
+                    }
+                    if (quantiteRecoltee <= 0) {
+                        throw new IllegalStateException(
+                                "Aucune quantité récoltée n'a été déclarée pour cette tournée.");
+                    }
+                    if (!data.canConfirmReception(t, poids)) {
+                        throw new IllegalStateException(
+                                "Le poids reçu doit être exactement égal à la quantité déclarée par le chef d'équipe : "
+                                        + quantiteRecoltee + " kg.");
                     }
                     if (poids > p.getCapaciteTraitement()) {
                         throw new IllegalStateException(
@@ -1287,9 +1296,7 @@ public class CooperativeServlet extends HttpServlet {
     }
 
     private void releaseResourceIfUnused(OliveConnectData data, Ressource resource) {
-        if (resource != null && !data.hasRessourceInActiveTournee(resource.getIdRessource())) {
-            resource.setEtat("Disponible");
-        }
+        data.releaseResourceIfUnused(resource);
     }
 
     private void validateDateRange(String startValue, String endValue) {

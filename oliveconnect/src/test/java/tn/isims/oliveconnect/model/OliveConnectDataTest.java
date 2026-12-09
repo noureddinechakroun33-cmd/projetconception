@@ -9,14 +9,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class OliveConnectDataTest {
 
     @Test
-    void detectsWhetherAVergerAlreadyHasARecolte() {
+    void allowsSeveralHarvestDeclarationsForTheSameOrchard() {
         OliveConnectData data = new OliveConnectData();
         Agriculteur farmer = new Agriculteur("U1", "Test", "Farmer", "farmer@example.test", "hash", "555", "Sfax");
         Verger harvestedVerger = new Verger("V1", "Harvested", 1, "Sfax", null, null, "Chemlali", 75, farmer);
         data.getRecoltes().add(new Recolte("R1", "2026-12-06", "planifiée", 100, 0, "En attente", harvestedVerger));
 
         assertTrue(data.hasRecolteForVerger("V1"));
-        assertFalse(data.canDeclareRecolteForVerger("V1"));
+        assertTrue(data.canDeclareRecolteForVerger("V1"));
+        data.getRecoltes().add(new Recolte("R2", "2026-12-07", "urgente", 50, 0, "En attente", harvestedVerger));
+        assertEquals(2, data.getRecoltes().stream()
+                .filter(recolte -> "V1".equals(recolte.getVergerRef().getIdVerger()))
+                .count());
+        assertTrue(data.canDeclareRecolteForVerger("V1"));
         assertFalse(data.hasRecolteForVerger("V2"));
         assertFalse(data.hasRecolteForVerger(null));
     }
@@ -126,5 +131,48 @@ class OliveConnectDataTest {
 
         assertTrue(data.hasReceptionForTourneeAndBenne("T1", "RES1"));
         assertTrue(data.hasReceptionForTournee("T1"));
+    }
+
+    @Test
+    void receptionWeightMustMatchTheHarvestDeclaredForItsTour() {
+        OliveConnectData data = new OliveConnectData();
+        Tournee tournee = new Tournee();
+        tournee.setIdTournee("T1");
+        tournee.getRecoltes().add(new Recolte("R1", "2026-12-06", "planifiée", 2400, 2400, "Récoltée", null));
+        tournee.getRecoltes().add(new Recolte("R2", "2026-12-06", "urgente", 2100, 2100, "Récoltée", null));
+        data.getTournees().add(tournee);
+
+        assertEquals(4500, tournee.getQuantiteRecolteeTotale());
+        assertTrue(data.canConfirmReception(tournee, 4500));
+        assertFalse(data.canConfirmReception(tournee, 4499.9));
+        assertFalse(data.canConfirmReception(tournee, 4500.1));
+
+        Reception reception = new Reception();
+        reception.setTourneeRef(tournee);
+        reception.setPoids(500);
+        data.getReceptions().add(reception);
+
+        assertFalse(data.canConfirmReception(tournee, 4500));
+    }
+
+    @Test
+    void deallocatingAPlannedAssignmentMakesItsResourceAvailable() {
+        OliveConnectData data = new OliveConnectData();
+        Benne benne = new Benne("RES1", "Benne 1", "En mission", 5000);
+        Tournee tournee = new Tournee();
+        tournee.setIdTournee("T1");
+        tournee.setStatut("Planifiée");
+        Affectation affectation = new Affectation("AF1", "2026-12-09", "2026-12-10",
+                Affectation.VALIDEE, benne);
+        tournee.getAffectations().add(affectation);
+        data.getTournees().add(tournee);
+
+        assertTrue(data.hasRessourceInActiveTournee("RES1"));
+
+        data.cancelAffectation(tournee, affectation);
+
+        assertEquals("Annulée", affectation.getStatut());
+        assertEquals("Disponible", benne.getEtat());
+        assertFalse(data.hasRessourceInActiveTournee("RES1"));
     }
 }

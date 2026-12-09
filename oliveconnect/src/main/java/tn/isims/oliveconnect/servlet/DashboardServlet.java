@@ -182,6 +182,7 @@ public class DashboardServlet extends HttpServlet {
         List<Tournee> tourneesTermineesPourReception = data.getTournees().stream()
                 .filter(tournee -> "Terminée".equals(tournee.getStatut()))
                 .filter(tournee -> !data.hasReceptionForTournee(tournee.getIdTournee()))
+                .filter(tournee -> tournee.getQuantiteRecolteeTotale() > 0)
                 .toList();
         req.setAttribute("tourneesTermineesPourReception", tourneesTermineesPourReception);
 

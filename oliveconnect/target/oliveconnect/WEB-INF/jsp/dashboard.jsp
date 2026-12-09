@@ -575,7 +575,7 @@
                                                                                     </p>
                                                                                 </c:if>
                                                                                 <c:if test="${af.statut == 'Suppression demandée'}">
-                                                                                    <p class="small text-muted mt-2 mb-2">Le retrait attend l'accord logistique.</p>
+                                                                                    <p class="small text-muted mt-2 mb-2">Le retrait peut être effectué directement avec le bouton ci-dessous.</p>
                                                                                 </c:if>
                                                                                 <c:if test="${af.statut == 'Modification proposée'}">
                                                                                     <div class="small text-muted mt-2 mb-2">
@@ -634,12 +634,14 @@
                                                                                 <button class="btn btn-sm btn-outline-olive text-nowrap" type="submit">Demander</button>
                                                                             </form>
                                                                         </c:if>
+                                                                    </c:if>
+                                                                    <c:if test="${role == 'RESPONSABLE_COLLECTE' && t.statut == 'Planifiée' && af.reservationActive}">
                                                                         <form method="post" action="${pageContext.request.contextPath}/app" class="mt-2"
-                                                                              onsubmit="return confirm('Demander à la logistique le retrait de cette ressource ?');">
-                                                                            <input type="hidden" name="action" value="requestAffectationRemoval"/>
+                                                                              onsubmit="return confirm('Désaffecter immédiatement cette ressource ?');">
+                                                                            <input type="hidden" name="action" value="removeAffectation"/>
                                                                             <input type="hidden" name="tab" value="recoltes"/>
                                                                             <input type="hidden" name="affectationId" value="${af.idAffectation}"/>
-                                                                            <button class="btn btn-sm btn-outline-danger" type="submit">Demander le retrait</button>
+                                                                            <button class="btn btn-sm btn-outline-danger" type="submit">Désaffecter</button>
                                                                         </form>
                                                                     </c:if>
                                                                 </div>
@@ -785,9 +787,12 @@
                                                 <c:out value="${t.statut}"/>
                                             </span>
                                         </div>
+                                        <c:if test="${t.statut == 'Terminée'}">
+                                            <p class="small text-muted mb-2">Tournée terminée : les modifications sont désactivées.</p>
+                                        </c:if>
                                         <label class="form-label small fw-semibold" for="avancement-${t.idTournee}">Avancement (%)</label>
                                         <div class="d-flex gap-2">
-                                            <input type="number" id="avancement-${t.idTournee}" min="0" max="100" step="0.1" name="avancement" value="${t.avancement}" class="form-control form-control-sm" required>
+                                            <input type="number" id="avancement-${t.idTournee}" min="0" max="100" step="0.1" name="avancement" value="${t.avancement}" class="form-control form-control-sm" required ${t.statut == 'Terminée' ? 'disabled' : ''}>
                                         </div>
                                         <c:forEach var="recolte" items="${t.recoltes}">
                                             <c:if test="${recolte.statut == 'Planifiée' || recolte.statut == 'En cours' || recolte.statut == 'Récoltée'}">
@@ -796,10 +801,10 @@
                                                 </label>
                                                 <input type="number" id="quantite-${t.idTournee}-${recolte.idRecolte}"
                                                        min="0" step="1" name="quantiteRecoltee_${recolte.idRecolte}"
-                                                       value="${recolte.quantiteRecoltee}" class="form-control form-control-sm" required>
+                                                       value="${recolte.quantiteRecoltee}" class="form-control form-control-sm" required ${t.statut == 'Terminée' ? 'disabled' : ''}>
                                             </c:if>
                                         </c:forEach>
-                                        <button class="btn btn-sm btn-outline-olive text-nowrap mt-2" type="submit">Enregistrer</button>
+                                        <button class="btn btn-sm btn-outline-olive text-nowrap mt-2" type="submit" ${t.statut == 'Terminée' ? 'disabled' : ''}>Enregistrer</button>
                                     </form>
                                 </c:forEach>
                             </c:otherwise>
@@ -1127,9 +1132,9 @@
                             </c:if>
                             <div class="mb-2">
                                 <label class="small fw-semibold">Tournée</label>
-                                <select name="tourneeId" class="form-select form-select-sm" ${empty tourneesTermineesPourReception ? 'disabled' : ''}>
+                                <select id="receptionTournee" name="tourneeId" class="form-select form-select-sm" ${empty tourneesTermineesPourReception ? 'disabled' : ''}>
                                     <c:forEach var="t" items="${tourneesTermineesPourReception}">
-                                        <option value="${t.idTournee}">${t.idTournee} — Tournée terminée</option>
+                                        <option value="${t.idTournee}" data-quantite-declaree="${t.quantiteRecolteeTotale}">${t.idTournee}</option>
                                     </c:forEach>
                                 </select>
                             </div>
@@ -1147,7 +1152,11 @@
                                     <c:forEach var="p" items="${data.pressoirs}"><option value="${p.idPressoir}">${p.nom}</option></c:forEach>
                                 </select>
                             </div>
-                            <div class="mb-2"><input type="number" name="poids" placeholder="Poids reçu (kg)" min="0.1" step="0.1" class="form-control form-control-sm" required ${empty tourneesTermineesPourReception or empty bennesDisponiblesPourReception ? 'disabled' : ''}></div>
+                            <div class="mb-2">
+                                <label for="receptionPoids" class="small fw-semibold">Quantité déclarée par le chef d'équipe (kg)</label>
+                                <input id="receptionPoids" type="number" name="poids" min="0.1" step="0.1" value="${tourneesTermineesPourReception[0].quantiteRecolteeTotale}" class="form-control form-control-sm" readonly required ${empty tourneesTermineesPourReception or empty bennesDisponiblesPourReception ? 'disabled' : ''}>
+                                <div id="receptionQuantiteInfo" class="form-text"></div>
+                            </div>
                             <div class="mb-3">
                                 <select name="qualite" class="form-select form-select-sm">
                                     <option value="Extra Vierge">Extra Vierge</option>
@@ -1535,6 +1544,22 @@
         document.getElementById('editResEtat').value = etat;
         document.getElementById('editResCap').value = capacite;
         new bootstrap.Modal(document.getElementById('editRessourceModal')).show();
+    }
+    const receptionTournee = document.getElementById('receptionTournee');
+    const receptionPoids = document.getElementById('receptionPoids');
+    const receptionQuantiteInfo = document.getElementById('receptionQuantiteInfo');
+    if (receptionTournee && receptionPoids && receptionQuantiteInfo) {
+        const updateReceptionQuantity = () => {
+            const option = receptionTournee.options[receptionTournee.selectedIndex];
+            if (!option) {
+                return;
+            }
+            const quantiteDeclaree = option.dataset.quantiteDeclaree;
+            receptionPoids.value = quantiteDeclaree;
+            receptionQuantiteInfo.textContent = 'Cette quantité est fixée selon la déclaration du chef d’équipe.';
+        };
+        receptionTournee.addEventListener('change', updateReceptionQuantity);
+        updateReceptionQuantity();
     }
     const xmlExchangeForm = document.getElementById('xmlExchangeForm');
     if (xmlExchangeForm) {

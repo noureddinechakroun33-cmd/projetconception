@@ -1,6 +1,7 @@
 package tn.isims.oliveconnect.model;
 
 import jakarta.xml.bind.annotation.*;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -91,6 +92,24 @@ public class Tournee {
 
     public List<Recolte> getRecoltes() { return recoltes; }
     public void setRecoltes(List<Recolte> recoltes) { this.recoltes = recoltes; }
+
+    public double getQuantiteRecolteeTotale() {
+        BigDecimal total = BigDecimal.ZERO;
+        if (recoltes == null) {
+            return 0;
+        }
+        for (Recolte recolte : recoltes) {
+            if (recolte == null) {
+                continue;
+            }
+            double quantite = recolte.getQuantiteRecoltee();
+            if (!Double.isFinite(quantite) || quantite < 0) {
+                throw new IllegalStateException("Une quantité récoltée de la tournée est invalide.");
+            }
+            total = total.add(BigDecimal.valueOf(quantite));
+        }
+        return total.doubleValue();
+    }
 
     public List<Affectation> getAffectations() { return affectations; }
     public void setAffectations(List<Affectation> affectations) { this.affectations = affectations; }
