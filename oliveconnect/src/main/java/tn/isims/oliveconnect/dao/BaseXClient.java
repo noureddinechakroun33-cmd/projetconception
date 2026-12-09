@@ -24,12 +24,25 @@ public class BaseXClient implements Closeable {
         in = new BufferedInputStream(socket.getInputStream());
         out = socket.getOutputStream();
 
-        String[] response = receive().split(":");
-        String realm = response[0];
-        String nonce = response.length > 1 ? response[1] : "";
-        String hash = md5(md5(username + ":" + realm + ":" + password) + nonce);
+        String[] challenge = receive().split(":");
+        if (challenge.length < 2) {
+            throw new IOException("Défi d'authentification BaseX invalide");
+        }
+        String nonce = challenge[1];
         send(username);
-        send(hash);
+        send("");
+
+        int marker = in.read();
+        if (marker < 0) {
+            throw new IOException("Connexion BaseX interrompue pendant l'authentification");
+        }
+        String[] parameters = marker > 1
+                ? ((char) marker + receive()).split(":")
+                : new String[0];
+        if (parameters.length < 2) {
+            throw new IOException("Le serveur BaseX doit prendre en charge l'authentification salée (BaseX 13+)");
+        }
+        send(sha256(sha256(parameters[1] + password) + nonce));
         if (!ok()) {
             throw new IOException("Authentification BaseX refusée pour l'utilisateur " + username);
         }
@@ -100,9 +113,9 @@ public class BaseXClient implements Closeable {
         return in.read() == 0;
     }
 
-    private static String md5(String input) {
+    private static String sha256(String input) {
         try {
-            MessageDigest md = MessageDigest.getInstance("MD5");
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] digest = md.digest(input.getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
             for (byte b : digest) {

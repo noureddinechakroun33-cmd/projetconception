@@ -1,11 +1,11 @@
-tn\isims\oliveconnect\xml\SyncServiceTest.class
 tn\isims\oliveconnect\dao\ModelDaoTest.class
 tn\isims\oliveconnect\xml\SyncServiceTest$InMemoryOliveConnectDao.class
 tn\isims\oliveconnect\xml\XmlAndJaxbTest.class
 tn\isims\oliveconnect\dao\ModelDaoTest$InMemoryOliveConnectDao.class
 tn\isims\oliveconnect\model\OliveConnectDataTest.class
-tn\isims\oliveconnect\service\TourneeCompletionServiceTest.class
 tn\isims\oliveconnect\service\UserDeletionServiceTest.class
 tn\isims\oliveconnect\model\TourneeTest.class
 tn\isims\oliveconnect\model\AffectationTest.class
 tn\isims\oliveconnect\service\VergerDeletionServiceTest.class
+tn\isims\oliveconnect\xml\SyncServiceTest.class
+tn\isims\oliveconnect\service\TourneeCompletionServiceTest.class

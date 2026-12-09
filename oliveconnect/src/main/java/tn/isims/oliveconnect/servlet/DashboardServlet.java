@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tn.isims.oliveconnect.dao.OliveConnectDao;
 import tn.isims.oliveconnect.model.*;
+import tn.isims.oliveconnect.service.SignupNotificationService;
+import tn.isims.oliveconnect.xml.XmlService;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -33,6 +35,15 @@ public class DashboardServlet extends HttpServlet {
         if (currentUser == null) {
             req.getRequestDispatcher("/WEB-INF/jsp/public.jsp").forward(req, resp);
             return;
+        }
+
+        if ("ADMIN".equals(currentUser.getRole())
+                && SignupNotificationService.ensurePendingSignupNotifications(data)) {
+            XmlService.ValidationResult saveResult = dao.saveData(data);
+            if (!saveResult.isValid()) {
+                req.getSession().setAttribute("flashError",
+                        "Validation XSD échouée : " + String.join(" | ", saveResult.getErrors()));
+            }
         }
 
         // Role-scoped data (security: each agriculteur sees only their own vergers/recoltes/alertes)
@@ -178,6 +189,7 @@ public class DashboardServlet extends HttpServlet {
                 .filter(resource -> resource instanceof Benne)
                 .toList();
         req.setAttribute("bennesDisponiblesPourReception", bennesDisponiblesPourReception);
+        req.setAttribute("recentSignupRequests", sortSignupRequestsNewestFirst(data.getDemandesInscription()));
 
         String tab = req.getParameter("tab");
         if (tab == null || tab.isBlank()) {
@@ -186,5 +198,23 @@ public class DashboardServlet extends HttpServlet {
         req.setAttribute("activeTab", tab);
 
         req.getRequestDispatcher("/WEB-INF/jsp/dashboard.jsp").forward(req, resp);
+    }
+
+    static List<DemandeInscription> sortSignupRequestsNewestFirst(List<DemandeInscription> requests) {
+        return requests.stream()
+                .sorted(Comparator.comparingInt(
+                        (DemandeInscription request) -> signupRequestNumber(request.getIdDemande())).reversed())
+                .toList();
+    }
+
+    private static int signupRequestNumber(String requestId) {
+        if (requestId == null || !requestId.startsWith("D")) {
+            return Integer.MIN_VALUE;
+        }
+        try {
+            return Integer.parseInt(requestId.substring(1));
+        } catch (NumberFormatException ignored) {
+            return Integer.MIN_VALUE;
+        }
     }
 }

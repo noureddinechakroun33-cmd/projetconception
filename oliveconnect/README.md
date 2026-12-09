@@ -4,17 +4,18 @@ Application web Maven (`war`) pour la gestion intelligente de la collecte des ol
 
 ## 1. Prérequis & Configuration BaseX
 1. **Java 21+** et **Maven 3.9+**.
-2. **BaseX Server** démarré sur le port `1984` (base de données `oliveconnect` créée).
+2. **BaseX Server 13+** démarré sur `localhost:1984` (base de données `oliveconnect.xml` créée avec le document `oliveconnect.xml.xml`). BaseX est obligatoire : l'application ne lit et n'écrit aucune copie XML locale et les opérations échouent si BaseX est indisponible.
    - Configuration dans `src/main/resources/basex.properties` :
      ```properties
      basex.host=localhost
      basex.port=1984
      basex.user=admin
      basex.password=admin
-     basex.database=oliveconnect
-     basex.document=oliveconnect.xml
+     basex.database=oliveconnect.xml
+     basex.document=oliveconnect.xml.xml
      ```
-   - Au premier démarrage, si `oliveconnect.xml` n'existe pas dans la base `oliveconnect`, l'application l'initialise automatiquement avec `src/main/resources/samples/seed-oliveconnect.xml`.
+   - Pour limiter BaseX à la machine locale, démarrez-le avec `basexserver -nlocalhost -p1984`.
+   - Au premier démarrage, si le document configuré n'existe pas dans la base, l'application l'initialise avec `src/main/resources/samples/seed-oliveconnect.xml`.
 
 ## 2. Compilation, Tests & Lancement
 ```bash
@@ -22,7 +23,7 @@ cd oliveconnect
 mvn test
 mvn clean package
 ```
-Pour Tomcat 10.1+, copier `target/oliveconnect.war` dans le dossier `webapps` de Tomcat, puis démarrer ou recharger Tomcat. L'application sera disponible à [http://localhost:8080/oliveconnect/](http://localhost:8080/oliveconnect/).
+Pour Tomcat 10.1+, déployer `target/oliveconnect.war` dans Tomcat (par exemple dans son dossier `webapps`), puis démarrer ou recharger Tomcat. L'application sera disponible à [http://localhost:8080/oliveconnect/](http://localhost:8080/oliveconnect/). Pour que Tomcat n'écoute que sur la machine locale, configurer son connecteur HTTP dans `conf/server.xml` avec `address="127.0.0.1"` et `port="8080"`.
 
 Pour un lancement local avec Jetty à la place de Tomcat : `mvn jetty:run` (port `8081`).
 
@@ -32,7 +33,7 @@ Pour un lancement local avec Jetty à la place de Tomcat : `mvn jetty:run` (port
   - `XmlService` : sérialisation/désérialisation JAXB et validation XSD avec rapport d'erreurs détaillé (ligne/colonne).
   - `SyncService` : logique partagée pour les scénarios d'import Météo/Maturité et Pressoir.
 - **DAO (`tn.isims.oliveconnect.dao`)** :
-  - `OliveConnectDao` gère le document XML partagé, BaseX et le mode de secours local ; `BaseXClient` gère le protocole BaseX.
+  - `OliveConnectDao` lit et écrit le document XML partagé exclusivement dans BaseX ; `BaseXClient` gère le protocole BaseX.
   - `ModelDaos` expose un DAO dédié pour chaque entité métier persistée (`dao.models().vergers()`, `dao.models().utilisateurs()`, etc.). Chaque DAO fournit `findAll`, `findById`, `save` et `deleteById`, tout en validant et sauvegardant le document complet avec `oliveconnect.xsd`.
   - Les affectations étant imbriquées dans une tournée, `AffectationDao` effectue ses opérations avec l'identifiant de la tournée parente. Les modèles de synchronisation Météo/Pressoir ne sont pas des entités persistées et n'ont pas de DAO.
   - Les opérations métier qui modifient plusieurs collections peuvent continuer à charger puis sauvegarder l'agrégat avec `OliveConnectDao`, afin de conserver une seule écriture cohérente du document XML.

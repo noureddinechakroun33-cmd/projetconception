@@ -58,7 +58,7 @@
             </ul>
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="badge ${basexConnected ? 'bg-success' : 'bg-warning text-dark'}" title="${basexStatus}">
-                    <i class="bi bi-database-check me-1"></i>${basexConnected ? 'BaseX: oliveconnect' : 'Mode secours local'}
+                    <i class="bi bi-database-check me-1"></i>${basexConnected ? 'BaseX: oliveconnect' : 'BaseX indisponible'}
                 </span>
                 <button type="button" class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#helpModal">
                     <i class="bi bi-question-circle me-1"></i>Aide

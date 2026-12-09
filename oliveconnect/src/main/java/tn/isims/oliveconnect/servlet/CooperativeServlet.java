@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import tn.isims.oliveconnect.dao.OliveConnectDao;
 import tn.isims.oliveconnect.model.*;
+import tn.isims.oliveconnect.service.SignupNotificationService;
 import tn.isims.oliveconnect.service.UserDeletionService;
 import tn.isims.oliveconnect.service.VergerDeletionService;
 import tn.isims.oliveconnect.xml.XmlService;
@@ -1063,6 +1064,7 @@ public class CooperativeServlet extends HttpServlet {
                             dem.getTelephone() != null ? dem.getTelephone() : "",
                             dem.getRegion() != null ? dem.getRegion() : "Sfax");
                     data.getUtilisateurs().add(ag);
+                    SignupNotificationService.removeNotificationsForRequest(data, dId);
                     saveAndFlash(data, session, "La demande de " + ag.getNomComplet()
                             + " a été validée et son compte " + ag.getRole() + " créé avec succès.");
                 }
@@ -1077,6 +1079,7 @@ public class CooperativeServlet extends HttpServlet {
                         throw new IllegalStateException("Seule une demande en attente peut être refusée.");
                     }
                     dem.setStatut("Refusée");
+                    SignupNotificationService.removeNotificationsForRequest(data, dId);
                     saveAndFlash(data, session, "La demande d'inscription de " + dem.getNomComplet()
                             + " a été refusée.");
                 }

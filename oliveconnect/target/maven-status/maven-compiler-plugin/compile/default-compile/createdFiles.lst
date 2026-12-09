@@ -42,7 +42,6 @@ tn\isims\oliveconnect\dao\DemandeInscriptionDao.class
 tn\isims\oliveconnect\model\Agriculteur.class
 tn\isims\oliveconnect\dao\AbstractXmlEntityDao.class
 tn\isims\oliveconnect\servlet\XmlRestApiServlet.class
-tn\isims\oliveconnect\servlet\DashboardServlet.class
 tn\isims\oliveconnect\xml\XmlService$ValidationResult.class
 tn\isims\oliveconnect\dao\RessourceDao.class
 tn\isims\oliveconnect\model\EchangeXML.class

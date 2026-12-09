@@ -10,6 +10,7 @@ import tn.isims.oliveconnect.dao.OliveConnectDao;
 import tn.isims.oliveconnect.model.DemandeInscription;
 import tn.isims.oliveconnect.model.OliveConnectData;
 import tn.isims.oliveconnect.model.Utilisateur;
+import tn.isims.oliveconnect.service.SignupNotificationService;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -107,6 +108,7 @@ public class AuthServlet extends HttpServlet {
                 demande.setMotDePasse(pwd != null && !pwd.isBlank() ? pwd : "demo123");
 
                 data.getDemandesInscription().add(demande);
+                SignupNotificationService.ensurePendingSignupNotifications(data);
                 dao.saveData(data);
                 session.setAttribute("flashSuccess", "Demande d'inscription " + newId + " enregistrée dans BaseX ! Un administrateur la validera prochainement.");
             }

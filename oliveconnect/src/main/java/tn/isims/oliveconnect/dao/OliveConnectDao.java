@@ -7,8 +7,6 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
@@ -21,13 +19,6 @@ public class OliveConnectDao {
 
     private static final String XSD_MAIN = "/xsd/oliveconnect.xsd";
     private static final String SEED_XML = "/samples/seed-oliveconnect.xml";
-    private static final Path FALLBACK_FILE = Path.of(System.getProperty("java.io.tmpdir"), "oliveconnect-fallback.xml");
-
-    private static volatile String cachedRawXml;
-    private static volatile OliveConnectData cachedData;
-    private static volatile boolean cachedModeBaseX = false;
-    private static volatile String cachedStatusMessage = "";
-    private static volatile long lastBaseXRetryAt = 0;
 
     private final String host;
     private final int port;
@@ -37,56 +28,66 @@ public class OliveConnectDao {
     private final String database;
     private final String documentName;
     private final ModelDaos modelDaos;
+    private volatile boolean lastModeBaseX;
+    private volatile String lastStatusMessage = "BaseX non connecté";
 
     public OliveConnectDao() {
-        Properties props = new Properties();
-        try (InputStream is = OliveConnectDao.class.getResourceAsStream("/basex.properties")) {
-            if (is != null) props.load(is);
-        } catch (IOException ignored) {}
-        this.host = props.getProperty("basex.host", "localhost");
-        this.port = Integer.parseInt(props.getProperty("basex.port", "1984"));
-        this.httpPort = Integer.parseInt(props.getProperty("basex.httpPort", "8984"));
-        this.user = props.getProperty("basex.user", "admin");
-        this.password = props.getProperty("basex.password", "admin");
-        this.database = props.getProperty("basex.database", "oliveconnect");
-        this.documentName = props.getProperty("basex.document", "oliveconnect.xml");
+        this(loadProperties());
+    }
+
+    private OliveConnectDao(Properties props) {
+        this(props.getProperty("basex.host", "localhost"),
+                Integer.parseInt(props.getProperty("basex.port", "1984")),
+                Integer.parseInt(props.getProperty("basex.httpPort", "8984")),
+                props.getProperty("basex.user", "admin"),
+                props.getProperty("basex.password", "admin"),
+                props.getProperty("basex.database", "oliveconnect"),
+                props.getProperty("basex.document", "oliveconnect.xml"));
+    }
+
+    OliveConnectDao(String host, int port, int httpPort, String user, String password,
+                    String database, String documentName) {
+        this.host = host;
+        this.port = port;
+        this.httpPort = httpPort;
+        this.user = user;
+        this.password = password;
+        this.database = database;
+        this.documentName = documentName;
         this.modelDaos = new ModelDaos(this);
     }
 
-    public synchronized String loadRawXml() {
-        if (cachedRawXml != null) {
-            return cachedRawXml;
+    private static Properties loadProperties() {
+        Properties props = new Properties();
+        try (InputStream is = OliveConnectDao.class.getResourceAsStream("/basex.properties")) {
+            if (is != null) props.load(is);
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossible de lire basex.properties.", e);
         }
-        long now = System.currentTimeMillis();
-        if (now - lastBaseXRetryAt > 30_000) {
-            lastBaseXRetryAt = now;
-            try (BaseXClient client = new BaseXClient(host, port, user, password)) {
-                ensureDatabaseAndSeed(client);
-                cachedRawXml = client.execute("XQUERY doc('" + database + "/" + documentName + "')");
-                cachedModeBaseX = true;
-                cachedStatusMessage = "Connecté à BaseX (" + host + ":" + port + "/" + database + ")";
-                return cachedRawXml;
-            } catch (Exception e) {
-                try {
-                    cachedRawXml = loadViaHttp();
-                    cachedModeBaseX = true;
-                    cachedStatusMessage = "Connecté à BaseX REST (" + host + ":" + httpPort + "/" + database + ")";
-                    return cachedRawXml;
-                } catch (Exception httpEx) {
-                    cachedModeBaseX = false;
-                    cachedStatusMessage = "Mode local (BaseX : " + e.getMessage() + ")";
-                }
+        return props;
+    }
+
+    public synchronized String loadRawXml() {
+        try (BaseXClient client = new BaseXClient(host, port, user, password)) {
+            ensureDatabaseAndSeed(client);
+            String xml = client.execute("XQUERY doc('" + database + "/" + documentName + "')");
+            lastModeBaseX = true;
+            lastStatusMessage = "Connecté à BaseX (" + host + ":" + port + "/" + database + ")";
+            return xml;
+        } catch (Exception e) {
+            try {
+                String xml = loadViaHttp();
+                lastModeBaseX = true;
+                lastStatusMessage = "Connecté à BaseX REST (" + host + ":" + httpPort + "/" + database + ")";
+                return xml;
+            } catch (Exception httpEx) {
+                throw baseXUnavailable("lire les données", e, httpEx);
             }
         }
-        cachedRawXml = loadFromFallback();
-        return cachedRawXml;
     }
 
     public synchronized OliveConnectData loadData() {
-        if (cachedData == null) {
-            cachedData = XmlService.unmarshal(loadRawXml(), OliveConnectData.class);
-        }
-        return cachedData;
+        return XmlService.unmarshal(loadRawXml(), OliveConnectData.class);
     }
 
     public synchronized XmlService.ValidationResult saveData(OliveConnectData data) {
@@ -96,31 +97,31 @@ public class OliveConnectDao {
         if (!validation.isValid()) {
             return validation;
         }
-        cachedRawXml = xml;
-        cachedData = data;
-        saveToFallback(xml);
 
-        long now = System.currentTimeMillis();
-        if (cachedModeBaseX || (now - lastBaseXRetryAt > 30_000)) {
-            lastBaseXRetryAt = now;
-            try (BaseXClient client = new BaseXClient(host, port, user, password)) {
-                ensureDatabaseExists(client);
-                client.execute("OPEN " + database);
-                client.replace(documentName, new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
-                cachedModeBaseX = true;
-                cachedStatusMessage = "Synchronisé avec BaseX (" + database + "/" + documentName + ")";
-            } catch (Exception e) {
-                try {
-                    saveViaHttp(xml);
-                    cachedModeBaseX = true;
-                    cachedStatusMessage = "Synchronisé avec BaseX REST (" + database + "/" + documentName + ")";
-                } catch (Exception httpEx) {
-                    cachedModeBaseX = false;
-                    cachedStatusMessage = "Mode local (" + e.getMessage() + ")";
-                }
+        try (BaseXClient client = new BaseXClient(host, port, user, password)) {
+            ensureDatabaseExists(client);
+            client.execute("OPEN " + database);
+            client.replace(documentName, new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+            lastModeBaseX = true;
+            lastStatusMessage = "Synchronisé avec BaseX (" + database + "/" + documentName + ")";
+        } catch (Exception e) {
+            try {
+                saveViaHttp(xml);
+                lastModeBaseX = true;
+                lastStatusMessage = "Synchronisé avec BaseX REST (" + database + "/" + documentName + ")";
+            } catch (Exception httpEx) {
+                throw baseXUnavailable("enregistrer les données", e, httpEx);
             }
         }
         return validation;
+    }
+
+    private IllegalStateException baseXUnavailable(String operation, Exception tcpFailure, Exception httpFailure) {
+        httpFailure.addSuppressed(tcpFailure);
+        lastModeBaseX = false;
+        lastStatusMessage = "BaseX indisponible. TCP : " + tcpFailure.getMessage()
+                + " ; REST : " + httpFailure.getMessage();
+        return new IllegalStateException("Impossible de " + operation + " : " + lastStatusMessage, httpFailure);
     }
 
     private String loadViaHttp() throws Exception {
@@ -176,26 +177,8 @@ public class OliveConnectDao {
         }
     }
 
-    private String loadFromFallback() {
-        try {
-            if (!Files.exists(FALLBACK_FILE)) {
-                String seed = XmlService.readResourceAsString(SEED_XML);
-                Files.writeString(FALLBACK_FILE, seed, StandardCharsets.UTF_8);
-            }
-            return Files.readString(FALLBACK_FILE, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            return XmlService.readResourceAsString(SEED_XML);
-        }
-    }
-
-    private void saveToFallback(String xml) {
-        try {
-            Files.writeString(FALLBACK_FILE, xml, StandardCharsets.UTF_8);
-        } catch (IOException ignored) {}
-    }
-
-    public boolean isLastModeBaseX() { return cachedModeBaseX; }
-    public String getLastStatusMessage() { return cachedStatusMessage; }
+    public boolean isLastModeBaseX() { return lastModeBaseX; }
+    public String getLastStatusMessage() { return lastStatusMessage; }
     public ModelDaos models() { return modelDaos; }
 
     public static String nextId(String prefix, Collection<String> existingIds) {

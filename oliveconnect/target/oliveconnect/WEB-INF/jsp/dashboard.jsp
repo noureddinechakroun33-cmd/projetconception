@@ -61,6 +61,12 @@
                 </a>
             </li>
             <li class="nav-item">
+                <a class="nav-link ${activeTab == 'notifications' ? 'active' : ''}" href="?tab=notifications">
+                    <i class="bi bi-bell me-1"></i>Notifications
+                    <span class="badge ${notificationsNonLues > 0 ? 'bg-danger' : 'bg-secondary'} ms-1">${notificationsNonLues}</span>
+                </a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link ${activeTab == 'xml' ? 'active' : ''}" href="?tab=xml">
                     <i class="bi bi-arrow-left-right me-1"></i>Échanges XML
                 </a>
@@ -177,18 +183,18 @@
         </div>
     </c:if>
 
-    <c:if test="${activeTab == 'notifications' && role == 'AGRICULTEUR'}">
-        <section class="card card-olive p-3" aria-labelledby="farmer-notifications-title">
+    <c:if test="${activeTab == 'notifications' && (role == 'AGRICULTEUR' || role == 'ADMIN')}">
+        <section class="card card-olive p-3" aria-labelledby="notifications-title">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h4 id="farmer-notifications-title" class="fw-bold mb-0">
-                    <i class="bi bi-bell me-2 text-warning" aria-hidden="true"></i>Notifications de la coopérative
+                <h4 id="notifications-title" class="fw-bold mb-0">
+                    <i class="bi bi-bell me-2 text-warning" aria-hidden="true"></i>${role == 'ADMIN' ? 'Notifications administrateur' : 'Notifications de la coopérative'}
                 </h4>
                 <span class="badge ${notificationsNonLues > 0 ? 'bg-danger' : 'bg-success'}">
                     ${notificationsNonLues} non lue(s)
                 </span>
             </div>
             <c:if test="${empty mesNotifications}">
-                <p class="text-muted mb-0">Aucune mise à jour pour le moment. Les changements de statut, d'alerte et d'avancement apparaîtront ici.</p>
+                <p class="text-muted mb-0">${role == 'ADMIN' ? 'Aucune notification pour le moment.' : "Aucune mise à jour pour le moment. Les changements de statut, d'alerte et d'avancement apparaîtront ici."}</p>
             </c:if>
             <div class="list-group list-group-flush">
                 <c:forEach var="n" items="${mesNotifications}">
@@ -1208,7 +1214,7 @@
                     <table class="table table-sm align-middle mb-0">
                         <thead class="table-light"><tr><th>ID</th><th>Nom</th><th>Email</th><th>Statut</th><th>Action</th></tr></thead>
                         <tbody>
-                        <c:forEach var="d" items="${data.demandesInscription}">
+                        <c:forEach var="d" items="${recentSignupRequests}">
                             <tr>
                                 <td>${d.idDemande}</td>
                                 <td class="fw-semibold">${d.nomComplet}</td>

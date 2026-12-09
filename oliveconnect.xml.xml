@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<oliveConnect>
+    <dateExport>2026-12-06T19:07:37.1150706</dateExport>
+    <utilisateurs>
+        <agriculteur id="U1">
+            <nom>Ben Salah</nom>
+            <prenom>Mohamed</prenom>
+            <email>mohamed.bensalah@oliveconnect.tn</email>
+            <motDePasseHash>demo123</motDePasseHash>
+            <role>AGRICULTEUR</role>
+            <telephone>+216 22 410 112</telephone>
+            <region>Sfax Nord - Sakiet Ezzit</region>
+        </agriculteur>
+        <utilisateur id="U3">
+            <nom>Kammoun</nom>
+            <prenom>Sami</prenom>
+            <email>collecte@oliveconnect.tn</email>
+            <motDePasseHash>demo123</motDePasseHash>
+            <role>RESPONSABLE_COLLECTE</role>
+        </utilisateur>
+        <utilisateur id="U4">
+            <nom>Gargouri</nom>
+            <prenom>Youssef</prenom>
+            <email>chef@oliveconnect.tn</email>
+            <motDePasseHash>demo123</motDePasseHash>
+            <role>CHEF_EQUIPE</role>
+        </utilisateur>
+        <utilisateur id="U5">
+            <nom>Mnif</nom>
+            <prenom>Amira</prenom>
+            <email>logistique@oliveconnect.tn</email>
+            <motDePasseHash>demo123</motDePasseHash>
+            <role>RESPONSABLE_LOGISTIQUE</role>
+        </utilisateur>
+        <utilisateur id="U6">
+            <nom>Sellami</nom>
+            <prenom>Karim</prenom>
+            <email>pressoir@oliveconnect.tn</email>
+            <motDePasseHash>demo123</motDePasseHash>
+            <role>RESPONSABLE_PRESSOIR</role>
+        </utilisateur>
+        <utilisateur id="U7">
+            <nom>Jedidi</nom>
+            <prenom>Nour</prenom>
+            <email>admin@oliveconnect.tn</email>
+            <motDePasseHash>admin123</motDePasseHash>
+            <role>ADMIN</role>
+        </utilisateur>
+    </utilisateurs>
+    <demandesInscription/>
+    <vergers>
+        <verger idVerger="V1">
+            <nom>test</nom>
+            <superficie>12.0</superficie>
+            <localisation>SFAX</localisation>
+            <latitude>22.0</latitude>
+            <longitude>23.0</longitude>
+            <variete>CHEMALI</variete>
+            <maturite>12.0</maturite>
+            <proprietaireRef>U1</proprietaireRef>
+        </verger>
+        <verger idVerger="V2">
+            <nom>test</nom>
+            <superficie>12.0</superficie>
+            <localisation>sfax</localisation>
+            <latitude>11.0</latitude>
+            <longitude>12.0</longitude>
+            <variete>chemali</variete>
+            <maturite>12.0</maturite>
+            <proprietaireRef>U1</proprietaireRef>
+        </verger>
+    </vergers>
+    <alertes/>
+    <recoltes>
+        <recolte idRecolte="R1">
+            <dateDeclaration>2026-12-06</dateDeclaration>
+            <type>planifiée</type>
+            <quantiteEstimee>1200.0</quantiteEstimee>
+            <quantiteRecoltee>0.0</quantiteRecoltee>
+            <statut>Récoltée</statut>
+            <vergerRef>V1</vergerRef>
+        </recolte>
+        <recolte idRecolte="R2">
+            <dateDeclaration>2026-12-06</dateDeclaration>
+            <type>planifiée</type>
+            <quantiteEstimee>4500.0</quantiteEstimee>
+            <quantiteRecoltee>0.0</quantiteRecoltee>
+            <statut>Planifiée</statut>
+            <vergerRef>V2</vergerRef>
+        </recolte>
+    </recoltes>
+    <ressources>
+        <ouvrier idRessource="RES1">
+            <nom>test</nom>
+            <etat>En mission</etat>
+        </ouvrier>
+        <tracteur idRessource="RES2">
+            <nom>test1</nom>
+            <etat>En mission</etat>
+        </tracteur>
+        <benne idRessource="RES3">
+            <nom>test2</nom>
+            <etat>En mission</etat>
+            <capacite>8000.0</capacite>
+        </benne>
+        <materiel idRessource="RES4">
+            <nom>test4</nom>
+            <etat>En mission</etat>
+        </materiel>
+    </ressources>
+    <tournees>
+        <tournee idTournee="T1">
+            <dateDebut>2026-12-06</dateDebut>
+            <dateFin>2026-12-07</dateFin>
+            <avancement>100.0</avancement>
+            <statut>Terminée</statut>
+            <superviseurRef>U4</superviseurRef>
+            <recoltesRefs>
+                <recolteRef>R1</recolteRef>
+            </recoltesRefs>
+            <affectations>
+                <affectation idAffectation="AF1">
+                    <dateDebut>2026-12-06</dateDebut>
+                    <dateFin>2026-12-07</dateFin>
+                    <statut>Terminée</statut>
+                    <ressourceRef>RES2</ressourceRef>
+                </affectation>
+                <affectation idAffectation="AF2">
+                    <dateDebut>2026-12-06</dateDebut>
+                    <dateFin>2026-12-07</dateFin>
+                    <statut>Terminée</statut>
+                    <ressourceRef>RES3</ressourceRef>
+                </affectation>
+                <affectation idAffectation="AF3">
+                    <dateDebut>2026-12-06</dateDebut>
+                    <dateFin>2026-12-07</dateFin>
+                    <statut>Terminée</statut>
+                    <ressourceRef>RES4</ressourceRef>
+                </affectation>
+            </affectations>
+        </tournee>
+        <tournee idTournee="T2">
+            <dateDebut>2026-12-06</dateDebut>
+            <dateFin>2026-12-07</dateFin>
+            <avancement>50.0</avancement>
+            <statut>En cours</statut>
+            <superviseurRef>U4</superviseurRef>
+            <recoltesRefs>
+                <recolteRef>R2</recolteRef>
+            </recoltesRefs>
+            <affectations>
+                <affectation idAffectation="AF4">
+                    <dateDebut>2026-12-06</dateDebut>
+                    <dateFin>2026-12-07</dateFin>
+                    <statut>Enregistrée</statut>
+                    <ressourceRef>RES2</ressourceRef>
+                </affectation>
+                <affectation idAffectation="AF5">
+                    <dateDebut>2026-12-06</dateDebut>
+                    <dateFin>2026-12-07</dateFin>
+                    <statut>Enregistrée</statut>
+                    <ressourceRef>RES3</ressourceRef>
+                </affectation>
+                <affectation idAffectation="AF6">
+                    <dateDebut>2026-12-06</dateDebut>
+                    <dateFin>2026-12-07</dateFin>
+                    <statut>Enregistrée</statut>
+                    <ressourceRef>RES4</ressourceRef>
+                </affectation>
+            </affectations>
+        </tournee>
+    </tournees>
+    <pressoirs/>
+    <receptions/>
+    <notifications>
+        <notification idNotification="N1">
+            <message>Votre alerte A1 est maintenant : En cours de traitement</message>
+            <dateEnvoi>2026-12-06T14:44:53</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N2">
+            <message>Votre alerte A1 est maintenant : En attente de complément</message>
+            <dateEnvoi>2026-12-06T14:45:01</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N3">
+            <message>Votre alerte A1 est maintenant : Traitée</message>
+            <dateEnvoi>2026-12-06T14:45:08</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N4">
+            <message>Votre alerte A1 est maintenant : Classée sans suite</message>
+            <dateEnvoi>2026-12-06T14:45:13</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N5">
+            <message>Mise à jour de la récolte R2 : Refusée, 0.0 kg récoltés.</message>
+            <dateEnvoi>2026-12-06T14:56:31</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N6">
+            <message>Mise à jour de la récolte R1 : Validée, 0.0 kg récoltés.</message>
+            <dateEnvoi>2026-12-06T14:56:41</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N7">
+            <message>Collecte planifiée : Tournée T1 du 2026-12-06 au 2026-12-07 pour votre récolte R1.</message>
+            <dateEnvoi>2026-12-06T15:02:10</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N8">
+            <message>Mise à jour de la récolte R1 : Validée, 0.0 kg récoltés.</message>
+            <dateEnvoi>2026-12-06T15:13:44</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N9">
+            <message>Mise à jour de la récolte R1 : Refusée, 0.0 kg récoltés.</message>
+            <dateEnvoi>2026-12-06T15:16:54</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N10">
+            <message>Collecte planifiée : Tournée T1 du 2026-12-06 au 2026-12-07 pour votre récolte R1.</message>
+            <dateEnvoi>2026-12-06T15:16:59</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N11">
+            <message>Mise à jour de la récolte R1 : Validée, 0.0 kg récoltés.</message>
+            <dateEnvoi>2026-12-06T15:17:05</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N12">
+            <message>Mise à jour de la récolte R1 : Validée, 0.0 kg récoltés.</message>
+            <dateEnvoi>2026-12-06T15:29:28</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N13">
+            <message>Collecte planifiée : Tournée T1 du 2026-12-06 au 2026-12-07 pour votre récolte R1.</message>
+            <dateEnvoi>2026-12-06T15:29:42</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N14">
+            <message>Avancement de la tournée T1 : 100.0% (En cours).</message>
+            <dateEnvoi>2026-12-06T15:29:58</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N15">
+            <message>Avancement de la tournée T1 : 25.0% (En cours).</message>
+            <dateEnvoi>2026-12-06T15:30:07</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N16">
+            <message>Avancement de la tournée T1 : 100.0% (Terminée).</message>
+            <dateEnvoi>2026-12-06T15:31:07</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N17">
+            <message>Mise à jour de la récolte R1 : Validée, 0.0 kg récoltés.</message>
+            <dateEnvoi>2026-12-06T15:31:16</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N18">
+            <message>Mise à jour de la récolte R1 : Récoltée, 0.0 kg récoltés.</message>
+            <dateEnvoi>2026-12-06T15:31:19</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+        </notification>
+        <notification idNotification="N19">
+            <message>Récolte sur le verger test : Validée, 0.0 kg récoltés.</message>
+            <dateEnvoi>2026-12-06T19:05:53</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+            <vergerRef>V2</vergerRef>
+        </notification>
+        <notification idNotification="N20">
+            <message>Collecte planifiée sur votre verger test du 2026-12-06 au 2026-12-07.</message>
+            <dateEnvoi>2026-12-06T19:06:08</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+            <vergerRef>V2</vergerRef>
+        </notification>
+        <notification idNotification="N21">
+            <message>Avancement de la collecte sur le verger test : 50.0% (En cours).</message>
+            <dateEnvoi>2026-12-06T19:06:19</dateEnvoi>
+            <lue>true</lue>
+            <destinataireRef>U1</destinataireRef>
+            <vergerRef>V2</vergerRef>
+        </notification>
+    </notifications>
+    <echangesXML/>
+</oliveConnect>

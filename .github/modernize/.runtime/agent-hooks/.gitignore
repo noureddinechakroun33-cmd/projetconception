@@ -1,7 +1,1 @@
-target/
-build/
-out/
-bin/
-*.class
-node_modules/
-.env
+*
